@@ -18,7 +18,7 @@ Ruby 実装を bundle 経由で使う場合は、`ruby/` ディレクトリで `
 
 ## ディレクトリ構成
 
-- `ruby/` - `ldap_filter` gem とサンプル CLI
+- `ruby/` - `ldap_filter` gem、サンプル CLI、Spinel ネイティブ版のソース
 - `typescript/` - TypeScript 実装
 - `typescript-effect/` - Effect を使った TypeScript 実装
 - `python/` - Python 実装
@@ -53,8 +53,10 @@ Ruby 実装を bundle 経由で使う場合は、`ruby/` ディレクトリで `
   ```
 - **主なオプション**:
   - `--jit` / `--no-jit`: JIT 有効化の切り替え（実装が対応している場合）
+  - `--only NAME`: 指定した実装だけを実行（複数指定可）
+  - `--baseline NAME`: 出力比較の基準にする実装を指定
   - `--verbose`: 各実装の標準出力をそのまま表示
-  - `--timestamp`: 各実装が stderr に出力する `phase=...` を解析して表示。`ready` を `parse`、`done` を `processing` として集計します（`t` と `elapsed_ns` は同一視されます）。
+  - `--timestamp`: 各実装のフェーズ時刻を表示します。`ready` は `parse`、`done` は `processing` と表示されます。値はプロセス開始からの累積時間なので、`processing` には起動と解析の時間も含まれます。全体の実時間はベンチマーク結果の秒数を見てください。
 - **ベンチマークの定義 (`tools/bench.yml`)**:
   - 各実装のビルド手順や実行コマンドを定義します。
   - `target` と `sources` を指定することで、ソース変更がない場合のビルド省略が可能です。
@@ -65,6 +67,7 @@ Ruby 実装を bundle 経由で使う場合は、`ruby/` ディレクトリで `
 | 名前 | 言語 | 実行環境 / ビルド方法 | 特徴・備考 |
 | :--- | :--- | :--- | :--- |
 | `ruby` | Ruby | CRuby 3.3+ | 基準実装。`--yjit` などのフラグに対応 |
+| `ruby-spinel` | Ruby (Spinel) | Spinel AOT Compiler | Ruby 実装と同じソースをネイティブバイナリにコンパイル |
 | `typescript` | TypeScript | Node.js | `tsc` でビルド |
 | `typescript-bun`| TypeScript | Bun | `typescript` と同一ソース |
 | `typescript-effect` | TypeScript | Node.js + Effect | Effect による typed error / 非同期処理 |
@@ -121,6 +124,23 @@ ruby tools/bench.rb --filter '(uid=foo)' --input data/access.log.xz
 cd ruby
 bundle exec ruby ./ldap_filter.rb --jit --format ltsv '(host=*)' ../data/access.log.xz
 ```
+
+**Spinel コンパイル版:**
+```bash
+cd ruby
+spinel -D SPINEL ldap_filter.rb -o ldap_filter-spinel
+./ldap_filter-spinel --format ltsv '(host=*)' ../data/access.log.xz
+```
+Spinel AOT Compiler が必要です。ベンチマークで `ruby-spinel` を指定すると、バイナリを必要に応じて自動ビルドします。
+
+CRuby と Spinel 版を比較する場合は、次のように実装を選びます。`--jit` は CRuby の YJIT を有効にし、Spinel 版には適用されません。
+
+```bash
+ruby tools/bench.rb --filter '(host=*)' --input data/access.log.xz \
+  --only ruby --only ruby-spinel --jit --timestamp
+```
+
+Spinel の CSV 読み込みは入力全体をメモリに読み込みます。大きな CSV を処理するときはメモリ使用量に注意してください。
 
 **TypeScript 実装 (Node.js) の手動ビルドと実行:**
 ```bash

@@ -18,5 +18,6 @@
 /typescript-effect/node_modules/
 /typescript-effect/dist/
 /sbcl/ldap_filter
+/ruby/ldap_filter-spinel
 /ghc/bin/
 /.envrc

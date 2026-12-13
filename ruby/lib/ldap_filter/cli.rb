@@ -91,10 +91,22 @@ module LdapFilter
 
   def self.each_csv_attrs(input_path)
     with_input_io(input_path) do |io|
-      header_converter = ->(header) { header.delete_prefix("\uFEFF").to_sym }
-      csv = CSV.new(io, headers: true, header_converters: header_converter)
+      csv = if defined?(SPINEL)
+        CSV.new(io.read, headers: true)
+      else
+        header_converter = ->(header) { header.delete_prefix("\uFEFF").to_sym }
+        CSV.new(io, headers: true, header_converters: header_converter)
+      end
       csv.each do |row|
-        yield row.to_h
+        if defined?(SPINEL)
+          attrs = {}
+          row.each do |entry|
+            attrs[entry[0].delete_prefix("\uFEFF").to_sym] = entry[1]
+          end
+          yield attrs
+        else
+          yield row.to_h
+        end
       end
     end
   end

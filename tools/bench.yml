@@ -8,6 +8,26 @@ implementations:
       - "{format}"
       - "{filter}"
       - "{input}"
+  - name: ruby-spinel
+    build:
+      cwd: ruby
+      target: ldap_filter-spinel
+      sources:
+        - ldap_filter.rb
+        - lib/**/*.rb
+      command:
+        - spinel
+        - -D
+        - SPINEL
+        - ldap_filter.rb
+        - -o
+        - ldap_filter-spinel
+    command:
+      - ruby/ldap_filter-spinel
+      - --format
+      - "{format}"
+      - "{filter}"
+      - "{input}"
   - name: typescript
     build: &typescript_build
       cwd: typescript
