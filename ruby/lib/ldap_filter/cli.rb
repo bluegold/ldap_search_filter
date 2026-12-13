@@ -91,24 +91,47 @@ module LdapFilter
 
   def self.each_csv_attrs(input_path)
     with_input_io(input_path) do |io|
-      csv = if defined?(SPINEL)
-        CSV.new(io.read, headers: true)
+      if defined?(SPINEL)
+        each_spinel_csv_attrs(io) { |attrs| yield attrs }
       else
         header_converter = ->(header) { header.delete_prefix("\uFEFF").to_sym }
-        CSV.new(io, headers: true, header_converters: header_converter)
-      end
-      csv.each do |row|
-        if defined?(SPINEL)
-          attrs = {}
-          row.each do |entry|
-            attrs[entry[0].delete_prefix("\uFEFF").to_sym] = entry[1]
-          end
-          yield attrs
-        else
+        csv = CSV.new(io, headers: true, header_converters: header_converter)
+        csv.each do |row|
           yield row.to_h
         end
       end
     end
+  end
+
+  def self.each_spinel_csv_attrs(io)
+    headers = []
+    header_read = false
+    record = String.new
+    quote_count = 0
+
+    io.each_line do |line|
+      record << line
+      quote_count += line.count('"')
+      next if quote_count.odd?
+
+      if header_read
+        row = CSV.parse_line(record, headers: headers)
+        attrs = {}
+        row.each do |entry|
+          attrs[entry[0].to_sym] = entry[1]
+        end
+        yield attrs
+      else
+        headers = CSV.parse_line(record) || []
+        headers = headers.map { |header| header.delete_prefix("\uFEFF") }
+        header_read = true
+      end
+
+      record = String.new
+      quote_count = 0
+    end
+
+    raise CSV::MalformedCSVError.new("Unclosed quoted field") unless record.empty?
   end
 
   def self.each_ltsv_attrs(input_path)

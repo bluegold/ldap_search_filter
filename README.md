@@ -129,18 +129,18 @@ bundle exec ruby ./ldap_filter.rb --jit --format ltsv '(host=*)' ../data/access.
 ```bash
 cd ruby
 spinel -D SPINEL ldap_filter.rb -o ldap_filter-spinel
-./ldap_filter-spinel --format ltsv '(host=*)' ../data/access.log.xz
+./ldap_filter-spinel --format ltsv '(host=*)' ../data/access.log.ltsv.xz
 ```
 Spinel AOT Compiler が必要です。ベンチマークで `ruby-spinel` を指定すると、バイナリを必要に応じて自動ビルドします。
 
-CRuby と Spinel 版を比較する場合は、次のように実装を選びます。`--jit` は CRuby の YJIT を有効にし、Spinel 版には適用されません。
+CSV と LTSV はどちらも行単位で処理します。CSVでは引用符で囲まれたフィールド内の改行を含む、1レコード分だけを読み込んで解析します。
+
+次の例ではCRubyのYJITを有効にして比較します。`--jit` はSpinel版には適用されません。
 
 ```bash
-ruby tools/bench.rb --filter '(host=*)' --input data/access.log.xz \
+ruby tools/bench.rb --filter '(host=*)' --input data/access.log.ltsv.xz \
   --only ruby --only ruby-spinel --jit --timestamp
 ```
-
-Spinel の CSV 読み込みは入力全体をメモリに読み込みます。大きな CSV を処理するときはメモリ使用量に注意してください。
 
 **TypeScript 実装 (Node.js) の手動ビルドと実行:**
 ```bash
