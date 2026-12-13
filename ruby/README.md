@@ -53,6 +53,19 @@ gem install ./ldap_filter-0.1.0.gem
 ldap_filter '(host=www.*)' data/access.log.ltsv
 ```
 
+## GitHub から利用する
+
+RubyGems に公開する前は、利用側の Gemfile から GitHub リポジトリを直接参照できます。
+このリポジトリでは gemspec が `ruby/` 配下にあるため、`glob` を指定します。
+
+```ruby
+gem "ldap_filter",
+    github: "OWNER/REPOSITORY",
+    glob: "ruby/*.gemspec"
+```
+
+`OWNER/REPOSITORY` は実際の GitHub リポジトリに置き換えてください。特定のタグやブランチを使う場合は、`tag:` または `branch:` も指定できます。
+
 CLI はライブラリの利用例として配置しており、入力処理・出力形式・ベンチマーク用のフェーズ計測を確認できます。
 
 ## 開発
@@ -69,5 +82,5 @@ gem build ldap_filter.gemspec
 GitHub Actions は Ruby 3.4 と Ruby 4.0 でテストし、gem の build まで行います。
 
 `ruby-v0.1.0` のようなタグを push すると、テスト成功後に gem を RubyGems へ公開し、
-同じタグの GitHub Release を作成します。リリースには GitHub Actions の `rubygems` environment と、
-RubyGems の API key を `RUBYGEMS_API_KEY` secret として登録してください。
+同じタグの GitHub Release を作成し、ビルドした `.gem` を添付します。
+`RUBYGEMS_API_KEY` secret が設定されている場合だけ RubyGems にも公開します。

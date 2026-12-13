@@ -84,7 +84,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    environment: rubygems
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -111,6 +110,7 @@ jobs:
         working-directory: ruby
         env:
           GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+        if: ${{ env.GEM_HOST_API_KEY != '' }}
         run: gem push pkg/*.gem
 
       - name: Create or update GitHub release
