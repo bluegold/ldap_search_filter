@@ -79,7 +79,7 @@ gem build ldap_filter.gemspec
 
 ## CI とリリース
 
-GitHub Actions は Ruby 3.4 と Ruby 4.0 でテストし、gem の build まで行います。
+GitHub Actions は Ruby 3.4、Ruby 4.0、Ruby 4.1 でテストし、gem の build まで行います。
 
 `ruby-v0.1.0` のようなタグを push すると、テスト成功後に gem を RubyGems へ公開し、
 同じタグの GitHub Release を作成し、ビルドした `.gem` を添付します。

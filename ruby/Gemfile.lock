@@ -1,13 +1,13 @@
 GEM
   remote: https://rubygems.org/
   specs:
-    csv (3.3.5)
-    did_you_mean (2.0.0)
-    drb (2.2.3)
-    minitest (6.0.2)
+    csv (3.4.0)
+    did_you_mean (2.0.1)
+    drb (2.3.2)
+    minitest (6.1.0)
       drb (~> 2.0)
-      prism (~> 1.5)
-    prism (1.9.0)
+      prism (>= 1.5, < 3)
+    prism (2.3.0)
 
 PLATFORMS
   ruby
@@ -19,11 +19,11 @@ DEPENDENCIES
   minitest
 
 CHECKSUMS
-  csv (3.3.5) sha256=6e5134ac3383ef728b7f02725d9872934f523cb40b961479f69cf3afa6c8e73f
-  did_you_mean (2.0.0) sha256=914a5803e310063240799d547c10693a97eef906bbcbdbe23b46d60a96de765a
-  drb (2.2.3) sha256=0b00d6fdb50995fe4a45dea13663493c841112e4068656854646f418fda13373
-  minitest (6.0.2) sha256=db6e57956f6ecc6134683b4c87467d6dd792323c7f0eea7b93f66bd284adbc3d
-  prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
+  csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
+  did_you_mean (2.0.1) sha256=ef5b4b5e6ecf041884a83b4b2385be6cf39ec7c02e01b7a4247ad71bf9ed29fa
+  drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
+  minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
+  prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
 
 BUNDLED WITH
   4.0.7
